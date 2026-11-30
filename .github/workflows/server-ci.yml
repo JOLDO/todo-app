@@ -1,51 +1,61 @@
-name: Server CI
+name: Server CI                       # Actions 탭에 보이는 이름
 
-# todo-server 안의 코드가 바뀔 때만 실행 (클라이언트 폴더만 바뀐 push에서는 안 돌림)
+# 언제 실행할지: todo-server 안의 코드가 바뀔 때만 (클라이언트 폴더만 바뀐 push에서는 안 돌림)
 on:
-  push:
-    paths:
-      - 'todo-server/**'
-      - '.github/workflows/server-ci.yml'
-  pull_request:
+  push:                               # GitHub에 push할 때
+    paths:                            # 단, 아래 경로의 파일이 바뀐 경우만
+      - 'todo-server/**'              #   서버 폴더 안의 아무 파일
+      - '.github/workflows/server-ci.yml'   #   또는 이 CI 파일 자체
+  pull_request:                       # PR을 만들거나 PR에 커밋을 추가할 때 (조건은 위와 같음)
     paths:
       - 'todo-server/**'
       - '.github/workflows/server-ci.yml'
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+jobs:                                 # 할 일 묶음 (여러 개 둘 수 있음)
+  test:                               # 할 일 이름
+    runs-on: ubuntu-latest            # GitHub이 빌려주는 깨끗한 리눅스 컴퓨터(러너)에서 실행, 끝나면 버려짐
+    timeout-minutes: 20               # 20분 넘으면 강제 종료
     # run: 명령은 전부 todo-server 폴더에서 실행
+    # 이 job에 있는 모든 run: 명령은, 따로 말 안 하면 todo-server 폴더 안에서 실행한다
     defaults:
       run:
         working-directory: todo-server
-    steps:
-      - uses: actions/checkout@v4
+    steps:                            # 위에서부터 차례로 실행 (앞 단계가 실패하면 기본적으로 뒤 단계는 건너뜀)
+      # uses: = 남이 만들어 둔 기능(액션)을 가져다 씀, @v4 = 그 버전
+      - uses: actions/checkout@v4     # 저장소 코드를 러너 컴퓨터에 내려받기
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
+      - uses: actions/setup-java@v4   # Java 설치
+        with:                         # 액션에 넘기는 설정값(java 어떤 버전을 설치할지)
+          distribution: temurin       #   Java 배포판 종류 (가장 흔한 무료 OpenJDK)
+          java-version: '25'          #   버전 25
 
-      # Gradle 의존성/빌드 캐시
+      # Gradle 준비 + 받은 라이브러리/빌드 결과를 캐시 (다음 실행부터 다시 안 받아서 빨라짐)
       - uses: gradle/actions/setup-gradle@v4
 
-      # 단위 + 통합 테스트 (Testcontainers로 실제 MariaDB/Redis, 러너에 Docker 기본 제공)
-      # rag(로컬 Ollama 필요), llm(실제 Claude API, 비용) 태그는 build.gradle에서 제외
-      # .env가 없어서 FCM은 꺼진 채로, AI 키는 테스트 설정의 가짜 값으로 돎 → GitHub에 비밀값 등록 필요 없음
-      # --init-script: CI에서만 구글 Maven 미러를 먼저 쓰게 함 (Maven 중앙 저장소 429 방지, 로컬 빌드 설정은 그대로)
-      - name: Test
-        run: ./gradlew test --init-script ../.github/ci-maven-mirror.gradle
+      # 빌드 + 테스트 48개 (내 PC에서 ./gradlew test 하는 것과 같음)
+      #  - Ollama가 필요한 테스트, 돈이 드는 Claude API 테스트는 빠짐
+      #  - .env(비밀값)가 없어도 돎: FCM은 꺼지고, AI 키는 테스트용 가짜 값
+      #  - CI 컴퓨터는 UTC 시간대라, 테스트에서 시간은 한국 시간(ClockConfig.ZONE)으로 써야 함
+      #
+      # --init-script ../.github/ci-maven-mirror.gradle 는 왜 붙였나
+      #  - 라이브러리(Spring 등)는 원래 Maven 중앙 저장소에서 받는데,
+      #    CI 컴퓨터는 전 세계가 같이 써서 "요청이 너무 많다(429)"며 자주 막힘 → 테스트 시작도 못 하고 실패
+      #  - 그래서 구글이 똑같이 복사해 둔 서버(미러)에서 먼저 받으라고 알려주는 파일을 같이 읽게 함
+      #  - 이 옵션은 여기(CI)에만 붙어 있어서, 내 PC / IntelliJ의 빌드는 원래대로 (영향 없음)
+      #  - 없어도 CI는 돎 (빼면 가끔 429로 실패할 수 있고, 그때는 Re-run 누르면 됨)
+      - name: Test                    # 단계 이름 (화면에 보임)
+        run: ./gradlew test --init-script ../.github/ci-maven-mirror.gradle   # run: = 터미널 명령 실행
 
+      # 테스트 결과 HTML을 실행 결과에 첨부 → Actions 화면 아래 Artifacts에서 다운로드 가능, 다운로드 후 압축 풀고 index.html을 실행하면 테스트 결과 이력 확인가능
       # uses: 단계는 working-directory가 적용 안 돼서 경로에 todo-server/를 붙임
       - name: Upload test report
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: always()                  # 앞 단계(Test)가 실패해도 실행 (실패 원인을 보려고)
+        uses: actions/upload-artifact@v4  # GitHub이 만든 "파일 올리기" 기능 사용
         with:
-          name: test-report
-          path: todo-server/build/reports/tests/test
-          retention-days: 7
+          name: test-report           #   첨부 파일 이름
+          path: todo-server/build/reports/tests/test  # 올릴 폴더
+          retention-days: 7           #   7일 보관 후 자동 삭제
 
-      # 실행 이미지가 빌드되는지까지 확인 (푸시는 안 함)
+      # 배포용 Dockerfile로 서버 이미지가 만들어지는지까지 확인 (만들기만 하고 어디에도 안 올림)
       - name: Build Docker image
-        run: docker build -t todo-server:ci .
+        run: docker build -t todo-server:ci .   # -t = 이미지 이름:태그, . = 지금 폴더(todo-server)의 Dockerfile
