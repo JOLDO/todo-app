@@ -1,0 +1,157 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com'
+version = '0.0.1-SNAPSHOT'
+description = 'todo'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {   //변수 모음
+    set('springAiVersion', '2.1.0')
+    set('jjwtVersion', '0.13.0')
+    set('springdocVersion', '3.2.1')
+    // 원조 QueryDSL(com.querydsl)은 업데이트가 멈춰서 OpenFeign이 이어받은 포크 사용
+    set('querydslVersion', '7.7')
+    set('luceneVersion', '10.6.0')
+    set('firebaseAdminVersion', '9.12.0')
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
+    }
+}
+
+dependencies {
+    // 웹 / DB / 보안 / 검증
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    runtimeOnly 'org.mariadb.jdbc:mariadb-java-client'
+
+    // compose.yaml 자동 실행 (개발 시에만)
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+
+    // JWT
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
+
+    // Swagger
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+
+    // Spring AI: 대화(Anthropic), 임베딩(Ollama), 벡터 저장소(MariaDB), MCP, 대화 기억(JDBC)
+    implementation 'org.springframework.ai:spring-ai-starter-model-anthropic'
+    implementation 'org.springframework.ai:spring-ai-starter-model-ollama'
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-mariadb'
+    implementation 'org.springframework.ai:spring-ai-starter-mcp-client'
+    implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-jdbc'
+
+    // Lucene: 키워드 검색 (Nori 한국어 형태소 분석 + BM25 점수, 색인은 요청마다 메모리에 만들고 버림)
+    implementation "org.apache.lucene:lucene-core:${luceneVersion}"
+    implementation "org.apache.lucene:lucene-analysis-nori:${luceneVersion}"
+
+    // FCM: 알람 푸시 (Firebase Admin SDK로 서버 → 구글 → 기기)
+    implementation "com.google.firebase:firebase-admin:${firebaseAdminVersion}"
+
+    // QueryDSL: 동적 쿼리 (엔티티마다 Q클래스를 컴파일 시 자동 생성 → build/generated/sources/annotationProcessor)
+    implementation "io.github.openfeign.querydsl:querydsl-jpa:${querydslVersion}"
+    annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${querydslVersion}:jpa"
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+
+    // Lombok
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // 테스트
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-mariadb'
+    testCompileOnly 'org.projectlombok:lombok'
+    testAnnotationProcessor 'org.projectlombok:lombok'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+// 기본 테스트(CI 포함): 실제 Ollama가 필요한 RAG 평가(rag), 실제 Claude API를 부르는 테스트(llm)는 제외
+tasks.named('test') {
+    useJUnitPlatform {
+        excludeTags 'rag', 'llm'
+    }
+}
+
+// RAG 검색 품질 평가 (로컬 Ollama bge-m3 필요): ./gradlew ragEval → build/reports/rag-eval.md
+tasks.register('ragEval', Test) {
+    group = 'verification'
+    description = '벡터/키워드/하이브리드 검색 Recall@5, MRR 측정'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'rag' }
+    testLogging { showStandardStreams = true }
+    outputs.upToDateWhen { false }
+}
+
+// 실제 Claude API로 챗봇 보안 시나리오 (ANTHROPIC_API_KEY 필요, 비용 발생): ./gradlew llmTest
+tasks.register('llmTest', Test) {
+    group = 'verification'
+    description = '실제 LLM으로 프롬프트 인젝션/확인 절차 검증'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform { includeTags 'llm' }
+    testLogging { showStandardStreams = true }
+    outputs.upToDateWhen { false }
+}
+
+// 앱 실행 전에 Docker·Ollama를 켜고 준비될 때까지 대기 (IntelliJ Before launch, bootRun에서 사용)
+tasks.register('startDocker', Exec) {
+    group = 'docker'
+    description = 'start-docker.sh 실행: Docker·Ollama 기동 후 앱 종료 시 자동 종료 감시'
+    workingDir = projectDir
+    // Windows는 PATH의 bash가 WSL bash일 수 있어서 Git Bash를 직접 지정
+    def bash = 'bash'
+    if (System.getProperty('os.name').toLowerCase().contains('windows')) {
+        def gitBash = ["${System.getenv('ProgramFiles')}/Git/bin/bash.exe",
+                       "${System.getenv('LOCALAPPDATA')}/Programs/Git/bin/bash.exe"]
+                .find { new File(it).exists() }
+        if (gitBash == null) {
+            throw new GradleException('Git Bash가 필요합니다 → https://git-scm.com/downloads')
+        }
+        bash = gitBash
+    }
+    commandLine bash, "${projectDir}/start-docker.sh"
+
+    // 실패 시 Gradle 기본 에러 대신 원인 확인 위치를 알려줌 (앱 실행은 중단됨)
+    ignoreExitValue = true
+    doLast {
+        if (executionResult.get().exitValue != 0) {
+            throw new GradleException('Docker 준비 실패 → 위에 출력된 [준비 필요] 또는 실패 메시지를 확인하세요')
+        }
+    }
+}
+
+tasks.named('bootRun') {
+    dependsOn 'startDocker'
+}

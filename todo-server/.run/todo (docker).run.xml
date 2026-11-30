@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="todo (docker)" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="todo.main" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.todo.TodoApplication" />
+    <method v="2">
+      <option name="Gradle.BeforeRunTask" enabled="true" tasks="startDocker" externalProjectPath="$PROJECT_DIR$" vmOptions="" scriptParameters="" />
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

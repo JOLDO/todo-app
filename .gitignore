@@ -1,0 +1,37 @@
+# ===== 비밀 (절대 올리지 않음) =====
+.env
+.env.*
+!.env.example
+# Firebase 서비스 계정 키 (서버용 관리자 키)
+*firebase-adminsdk*.json
+*serviceAccount*.json
+*service-account*.json
+# 인증서 / 서명 키
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+
+# ===== OS / IDE =====
+.DS_Store
+.idea/
+*.iml
+.vscode/
+
+# ===== 빌드 결과물 =====
+# Spring / Android (Gradle)
+.gradle/
+build/
+local.properties
+captures/
+*.apk
+*.aab
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+# React
+node_modules/
+dist/

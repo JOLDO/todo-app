@@ -1,0 +1,71 @@
+services:
+  # mariadb 실행
+  mariadb:
+    image: mariadb:12.1
+    container_name: todo-mariadb
+    ports:
+      # travel 프로젝트(3310)와 겹치지 않게 3311
+      - "3311:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      TZ: Asia/Seoul
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - todo-mariadb-data:/var/lib/mysql
+    # app 컨테이너가 DB 준비될 때까지 기다리도록 (depends_on: service_healthy)
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 알람을 여러 서버에 전달(pub/sub), 로그인 실패/채팅 횟수 제한, 로그아웃 토큰 블랙리스트
+  # redis 실행
+  redis:
+    image: redis:8.2
+    container_name: todo-redis
+    ports:
+      - "6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # 앱까지 한 번에 실행: docker compose --profile full up --build
+  # (평소 개발은 IntelliJ/bootRun → Spring Boot가 위 두 개만 띄움. profiles가 있는 서비스는 기본 실행 대상이 아님)
+  # Ollama는 Mac GPU(Metal)를 쓰려고 컨테이너가 아니라 호스트에서 실행 → host.docker.internal로 접속
+  app:
+    profiles: ["full"]
+    build: .
+    container_name: todo-app
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      # mariadb 연결
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      # redis 연결
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+
+      SPRING_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      # Linux Docker에서도 host.docker.internal이 동작하도록 (Mac/Windows Docker Desktop은 기본 제공)
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  todo-mariadb-data:
+    name: todo-mariadb-data
