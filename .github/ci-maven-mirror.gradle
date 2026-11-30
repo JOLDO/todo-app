@@ -1,0 +1,17 @@
+// CI에서만 쓰는 Gradle 초기화 스크립트 (로컬 빌드에는 영향 없음)
+// GitHub Actions 서버는 여러 사람이 IP를 같이 써서 Maven 중앙 저장소가 429(Too Many Requests)로 막는 일이 잦음
+// → 플러그인과 라이브러리를 구글이 운영하는 Maven 중앙 저장소 미러(같은 파일)에서 먼저 받게 함
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+settingsEvaluated { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = mirror }
+        gradlePluginPortal()
+    }
+}
+
+allprojects {
+    repositories {
+        maven { url = mirror }
+    }
+}

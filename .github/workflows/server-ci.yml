@@ -33,8 +33,9 @@ jobs:
       # 단위 + 통합 테스트 (Testcontainers로 실제 MariaDB/Redis, 러너에 Docker 기본 제공)
       # rag(로컬 Ollama 필요), llm(실제 Claude API, 비용) 태그는 build.gradle에서 제외
       # .env가 없어서 FCM은 꺼진 채로, AI 키는 테스트 설정의 가짜 값으로 돎 → GitHub에 비밀값 등록 필요 없음
+      # --init-script: CI에서만 구글 Maven 미러를 먼저 쓰게 함 (Maven 중앙 저장소 429 방지, 로컬 빌드 설정은 그대로)
       - name: Test
-        run: ./gradlew test
+        run: ./gradlew test --init-script ../.github/ci-maven-mirror.gradle
 
       # uses: 단계는 working-directory가 적용 안 돼서 경로에 todo-server/를 붙임
       - name: Upload test report
