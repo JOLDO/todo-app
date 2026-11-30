@@ -1,5 +1,6 @@
 package com.todo.notification;
 
+import com.todo.config.ClockConfig;
 import com.todo.support.IntegrationTest;
 import com.todo.todo.Todo;
 import com.todo.todo.TodoRepository;
@@ -40,7 +41,9 @@ class ReminderConcurrencyIT {
     @DisplayName("스케줄러 4개가 동시에 400건 처리 → 알람 정확히 400건, 중복 0, 여러 작업자가 나눠 처리")
     void concurrentDispatchIsExactlyOnce() throws Exception {
         long userId = 900_000L + ThreadLocalRandom.current().nextInt(100_000);
-        LocalDateTime start = LocalDateTime.now().plusMinutes(10);   // 30분 전 알람 → 이미 알람 시각 지남
+        // 서버(ReminderService)는 한국 시간(ClockConfig.ZONE)으로 "지금"을 봄 → 테스트도 같은 시간대로 만들어야 함
+        // (LocalDateTime.now()는 컴퓨터 시간대라, UTC인 CI에서는 9시간 어긋나 "이미 끝난 일정"으로 건너뛰어 알람이 0건이 됨)
+        LocalDateTime start = LocalDateTime.now(ClockConfig.ZONE).plusMinutes(10);   // 30분 전 알람 → 이미 알람 시각 지남
         List<Todo> todos = IntStream.range(0, TODOS)
                 .mapToObj(i -> Todo.create(userId, "동시성 " + i, null, start, start.plusHours(1), 3, 30, TodoSource.MANUAL))
                 .toList();
