@@ -20,7 +20,10 @@ configurations {
     }
 }
 
+// 라이브러리 받는 곳: 구글의 Maven 중앙 저장소 미러를 먼저, 없으면 원래 Maven 중앙 저장소
+// (CI에서 Maven 중앙 저장소가 429로 막히는 것 방지, settings.gradle의 pluginManagement와 같은 이유)
 repositories {
+    maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
     mavenCentral()
 }
 
