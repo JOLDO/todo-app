@@ -1,13 +1,24 @@
-name: CI
+name: Server CI
 
+# todo-server 안의 코드가 바뀔 때만 실행 (클라이언트 폴더만 바뀐 push에서는 안 돌림)
 on:
   push:
+    paths:
+      - 'todo-server/**'
+      - '.github/workflows/server-ci.yml'
   pull_request:
+    paths:
+      - 'todo-server/**'
+      - '.github/workflows/server-ci.yml'
 
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # run: 명령은 전부 todo-server 폴더에서 실행
+    defaults:
+      run:
+        working-directory: todo-server
     steps:
       - uses: actions/checkout@v4
 
@@ -21,17 +32,19 @@ jobs:
 
       # 단위 + 통합 테스트 (Testcontainers로 실제 MariaDB/Redis, 러너에 Docker 기본 제공)
       # rag(로컬 Ollama 필요), llm(실제 Claude API, 비용) 태그는 build.gradle에서 제외
+      # .env가 없어서 FCM은 꺼진 채로, AI 키는 테스트 설정의 가짜 값으로 돎 → GitHub에 비밀값 등록 필요 없음
       - name: Test
         run: ./gradlew test
 
+      # uses: 단계는 working-directory가 적용 안 돼서 경로에 todo-server/를 붙임
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-report
-          path: build/reports/tests/test
+          path: todo-server/build/reports/tests/test
           retention-days: 7
 
       # 실행 이미지가 빌드되는지까지 확인 (푸시는 안 함)
       - name: Build Docker image
-        run: docker build -t todo-app:ci .
+        run: docker build -t todo-server:ci .
