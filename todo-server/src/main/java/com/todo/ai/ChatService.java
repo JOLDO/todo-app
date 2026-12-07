@@ -38,6 +38,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.api.MemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
 import org.springframework.beans.factory.ObjectProvider;
@@ -243,7 +244,11 @@ public class ChatService {
 
     /** 앱의 [확인] 버튼: 사용자가 직접 누른 것이므로 "이전 요청에서 만들어졌는지" 검사는 생략 */  //잠깐
     public List<Long> confirmAction(Long userId, String actionId) {
-        return List.of(pendingActionService.confirm(userId, actionId, null, null));
+        Long deletedId = pendingActionService.confirm(userId, actionId, null, null);
+        pendingActionService.find(userId, actionId) //자기께 맞는 삭제 대기를 찾음
+                .filter(a -> a.getConversationId() != null) //이 대기가 만들어진 대화 id가 있으면
+                .ifPresent(a -> chatMemory.add(a.getConversationId(), new AssistantMessage(a.getSummary() + " 완료")));   //ai메시지로 삭제 완료를 만듦
+        return List.of(deletedId);
     }
 
     // 우리 도구 + 허용된 MCP 도구를 모두 GuardedToolCallback으로 감쌈 (한도/결과 래핑/감사 로그 공통 적용)
@@ -359,7 +364,7 @@ public class ChatService {
                 - 알람: 사용자가 알람에 대해 아무 말도 하지 않았으면, 만들기 전에 "몇 분 전에 알려드릴까요?" 하고 한 번 묻는다. 필요 없다고 하면 알람 없이 만든다.
                 - "치아 관련 일정 있었어?"처럼 내용/주제로 찾을 때는 searchTodos, 날짜/기간으로 찾을 때는 listTodos를 쓴다.
                 - 수정하거나 완료할 할일은 listTodos로 찾아서 id를 확인한 뒤 처리한다. id를 추측하거나 지어내지 않는다. 후보가 여러 개면 사용자에게 어느 것인지 묻는다.
-                - 삭제는 2단계다. requestDeleteTodo로 확인 대기를 만들고, 무엇을 삭제할지 보여 준 뒤 "삭제할까요?"라고 묻고 답변을 끝낸다.
+                - 삭제는 2단계다. requestDeleteTodo로 확인 대기를 만들고, 무엇을 삭제할지만 보여 준 뒤 답변을 끝낸다. "삭제할까요?" 같은 질문은 붙이지 않는다(앱에 [확인] 버튼이 있다).
                   사용자가 다음 메시지에서 동의하면 그때 confirmAction을 호출한다. 동의 없이 confirmAction을 호출하지 않는다.
                 - 한 번의 요청으로 여러 개를 지우거나 바꿔 달라고 하면, 대상 목록을 먼저 보여 주고 확인을 받는다.
 

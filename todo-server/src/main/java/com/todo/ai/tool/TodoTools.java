@@ -145,7 +145,7 @@ public class TodoTools {
 
     @Tool(description = """
             할일 삭제를 '요청'한다. 바로 삭제되지 않고 확인 대기가 만들어진다.
-            결과의 summary를 사용자에게 보여 주고 "삭제할까요?"라고 물은 뒤 이번 답변을 끝낸다.
+            결과의 summary를 사용자에게 보여 주고 이번 답변을 끝낸다. "삭제할까요?" 같은 질문은 붙이지 않는다(앱의 [확인] 버튼으로 확정한다).
             사용자가 다음 메시지에서 동의하면 confirmAction을 호출한다.""")
     public PendingActionResponse requestDeleteTodo(
             @ToolParam(description = "삭제할 할일 id (listTodos/searchTodos로 확인한 값만 사용)") long todoId,

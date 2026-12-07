@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 @Slf4j
 @Service
@@ -73,6 +74,11 @@ public class PendingActionService {
         action.markExecuted(now);   //실행했다는 표시
         log.info("확인 대기 실행: id={} userId={} {}", actionId, userId, action.getSummary());
         return action.getTargetId();    //어느 아이디를 컨펌했는데 리턴
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<PendingAction> find(Long userId, String actionId) { //자기께 맞는 삭제 대기를 찾음
+        return repository.findById(actionId).filter(a -> a.getUserId().equals(userId));
     }
 
     @Transactional(readOnly = true)
