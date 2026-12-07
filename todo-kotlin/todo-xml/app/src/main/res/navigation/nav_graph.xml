@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱의 화면 목록과 이동 경로. startDestination = 앱 켜면 처음 보이는 화면 -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/todoListFragment">
+
+    <action
+        android:id="@+id/action_global_todoDetail"
+        app:destination="@id/todoDetailFragment" />
+
+    <fragment
+        android:id="@+id/todoListFragment"
+        android:name="com.todo.todo_xml.todo.TodoListFragment"
+        android:label="할일">
+
+        <action
+            android:id="@+id/action_todoList_to_todoDetail"
+            app:destination="@id/todoDetailFragment" />
+
+        <action
+            android:id="@+id/action_todoList_to_todoForm"
+            app:destination="@id/todoFormFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/todoDetailFragment"
+        android:name="com.todo.todo_xml.todo.TodoDetailFragment"
+        android:label="할일 상세">
+
+        <argument
+            android:name="todoId"
+            app:argType="long" />
+
+        <action
+            android:id="@+id/action_todoDetail_to_todoForm"
+            app:destination="@id/todoFormFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/todoFormFragment"
+        android:name="com.todo.todo_xml.todo.TodoFormFragment"
+        android:label="할일 작성">
+
+        <argument
+            android:name="todoId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.todo.todo_xml.chat.ChatFragment"
+        android:label="챗봇">
+
+        <action
+            android:id="@+id/action_chat_to_conversationList"
+            app:destination="@id/conversationListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/conversationListFragment"
+        android:name="com.todo.todo_xml.chat.ConversationListFragment"
+        android:label="대화 목록" />
+
+    <fragment
+        android:id="@+id/notificationFragment"
+        android:name="com.todo.todo_xml.notification.NotificationFragment"
+        android:label="알림">
+
+        <action
+            android:id="@+id/action_notification_to_todoDetail"
+            app:destination="@id/todoDetailFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/myPageFragment"
+        android:name="com.todo.todo_xml.user.MyPageFragment"
+        android:label="내 정보">
+
+        <action
+            android:id="@+id/action_myPage_to_todoStats"
+            app:destination="@id/todoStatsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/todoStatsFragment"
+        android:name="com.todo.todo_xml.todo.TodoStatsFragment"
+        android:label="통계" />
+
+</navigation>

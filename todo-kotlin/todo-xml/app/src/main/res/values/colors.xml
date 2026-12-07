@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="chat_mine">#FFD6E9FF</color>
+    <color name="chat_bot">#FFF1F1F1</color>
+    <color name="chat_text">#FF222222</color>
+    <color name="chat_tool_text">#FF777777</color>
+</resources>

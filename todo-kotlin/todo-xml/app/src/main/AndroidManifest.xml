@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 권한 추가 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- networkSecurityConfig : 안드로이드9부터 http요청을 막고 https만 허용하기에 설정 해줘야 함 -->
+    <application
+        android:name=".TodoApplication"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Todoxml">
+        <activity
+            android:name=".AuthActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
+
+        <!-- FCM 메시지가 오면 Firebase가 MESSAGING_EVENT를 받는 서비스를 찾고, 이벤트가 오면 TodoMessagingService가 실행됨 (앱이 켜져 있을 때 onMessageReceived, FID가 바뀌면 onRegistered) -->
+        <service
+            android:name=".notification.TodoMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- meta-data는 이름 값 설정인데, firebase에서 이름을 이렇게 적으면 값을 읽어간다. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="reminder" />
+
+        <!-- FCM이 이 기기를 FID(앱 설치마다 붙는 번호)로 등록하게 하는 설정 (DeviceRepository.getFid의 FirebaseMessaging.register()가 이 방식으로 등록)
+             없으면 예전 토큰 방식으로 등록돼서, 서버가 setFid로 보낸 알림이 이 기기로 안 올 수 있음 -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
+    </application>
+
+</manifest>
