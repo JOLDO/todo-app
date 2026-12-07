@@ -1,0 +1,112 @@
+name: todo_flutter
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.2
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+  #provider로 객체를 하나 만들어 어디서든 ref로 꺼내 씀 + provider가 가진 상태가 바뀌면 그걸 ref.watch하는 화면을 다시 그림
+  flutter_riverpod: ^3.5.0
+  #OkHttp 같은 api실행
+  dio: ^5.11.1
+  #화면을 경로('/login', '/todos/3')로 등록하고 경로로 이동, 이동 전에 redirect로 다른 경로로 보낼 수 있음
+  go_router: ^18.1.5
+  #dio 인터셉터: 응답의 Set-Cookie를 cookie_jar에 저장하고, 요청 때 저장된 쿠키를 Cookie 헤더로 붙임
+  dio_cookie_manager: ^3.5.0
+  #쿠키 보관소: CookieJar()는 메모리(앱 끄면 사라짐), PersistCookieJar()는 파일 저장
+  cookie_jar: ^4.0.9
+  #마크다운형식으로 만드는 패키지
+  flutter_markdown_plus: ^1.0.12
+  #기기에서 앱이 쓸 수 있는 폴더 경로를 알려주는 패키지
+  #FCM 사용
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
+  #FID 꺼내는 패키지
+  firebase_app_installations: ^0.5.2
+  #앱이 켜져 있을 때 받은 FCM 메시지를 기기 알림창에 직접 띄움 + 알림 채널(reminder) 생성, 알림을 누르면 앱에 알려줌
+  flutter_local_notifications: ^23.0.4
+  #암호화된 앱 내부 저장소
+  flutter_secure_storage: ^11.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  # assets:
+  #   - images/a_dot_burr.jpeg
+  #   - images/a_dot_ham.jpeg
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
