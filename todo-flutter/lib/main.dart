@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'kiosk/kiosk_channel.dart';
 import 'network/dio_provider.dart';
 import 'network/secure_cookie_storage.dart';
 import 'notification/local_notification.dart';
@@ -11,7 +12,10 @@ import 'router.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();  //플러그인(path_provider)를 runApp전에 사용하기 위해 준비
   await Firebase.initializeApp(); //FCM 사용을 위한 초기화
-  await initNotifications();  //
+  await initNotifications();
+  if (await isKioskDevice()) {  //하단 네비바 완전 제거 했는지 확인
+    await startKiosk(); //키오스크 모드 작동
+  }
   final cookieJar = PersistCookieJar( //쿠키 보관소(정보 저장)
     storage: SecureCookieStorage(), //암호화된 내부 저장소에 저장
   );
@@ -32,11 +36,24 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,  //화면 우측 상단의 디버그 태그 제거
       title: 'Todo',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),  //seed색 하나로 앱 전체 색 세트(버튼·배경·에러 등)
       ),
       routerConfig: router,
+      builder: (context, child) => Listener(  //child는 보이는 화면 전체, Listener는 화면 전체의 리스너  //즉, 현재 보는 화면에서의 화면 전체 리스너
+        onPointerDown: (event) {    //손가락이 화면에 닫는 순간
+          final focused = FocusManager.instance.primaryFocus; //지금 커서가 있는 입력창 위젯
+          final box = focused?.context?.findRenderObject(); //그 포커스를 가진 위젯의 정보(모양)
+          if (box is RenderBox) {
+            final area = box.localToGlobal(Offset.zero) & box.size; //입력창의 왼쪽위(localToGlobal(Offset.zero)) & 입력창의 크기(box.size) => 입력창이 차지하는 사각형 찾음
+            if (area.contains(event.position)) return;  //누른 곳이 위에서 찾은 사각형 안인지 확인
+          }
+          focused?.unfocus(); //입력창 밖을 누른 경우 포커스 잃음
+        },
+        child: child,
+      ),
     );
   }
 }

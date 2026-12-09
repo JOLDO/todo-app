@@ -35,6 +35,6 @@ class TodoDetailNotifier extends AsyncNotifier<TodoResponse> {
 //autoDispose : state를 상세화면이 스택에서 없어지면 지움
 //family<TodoDetailNotifier, TodoResponse, int> : 클래스, state타입, 인자(this.todoId) 타입
 //                                              : 인자마다 따로 만듦
-//TodoDetailNotifier.new : (id) => TodoDetailNotifier(id)와 같음 그냥 인자 받아서 객체 생성
+//TodoDetailNotifier.new : (id) => TodoDetailNotifier(id)와 같음 그냥 인자 받아서 객체 생성(인자마다 상태가 따로 만들어짐)
 final todoDetailProvider = AsyncNotifierProvider.autoDispose
     .family<TodoDetailNotifier, TodoResponse, int>(TodoDetailNotifier.new);

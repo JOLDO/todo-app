@@ -3,6 +3,6 @@
  도메인 10.0.2.2 허용 = 에뮬레이터에서 본 내 PC(localhost) -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">172.30.1.50</domain>
+        <domain includeSubdomains="false">172.30.1.75</domain>
     </domain-config>
 </network-security-config>

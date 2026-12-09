@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/logout_button.dart';
 import '../base/date_time_format.dart';
+import '../kiosk/kiosk_channel.dart';
 import '../network/error_response.dart';
 import 'my_page_provider.dart';
 import 'user_api.dart';
@@ -20,6 +21,31 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   bool _filled = false;
+  bool _kioskOn = false;
+  bool _kioskSetting = false;
+  bool _kioskDevice = false;
+  bool _navBarVisible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadKiosk();
+  }
+
+  Future<void> _loadKiosk() async {
+    final on = await isKioskOn();
+    final setting = await isKioskSetting();
+    final device = await isKioskDevice();
+    final navBarVisible = await isNavBarVisible();
+    if (mounted) {
+      setState(() {
+        _kioskOn = on;
+        _kioskSetting = setting;
+        _kioskDevice = device;
+        _navBarVisible = navBarVisible;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -61,6 +87,48 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
     } catch (e) {
       if (mounted) _showMessage(e.toErrorMessage());
     }
+  }
+
+  Future<void> _toggleKiosk(bool value) async {
+    if (value) {
+      await startKiosk();
+    } else {
+      await stopKiosk();
+    }
+    if (mounted) setState(() => _kioskOn = value);
+  }
+
+  Future<void> _toggleNavBar(bool value) async {
+    await setNavBarVisible(value);
+    if (mounted) setState(() => _navBarVisible = value);
+  }
+
+  Future<void> _showKioskSettingDialog() async {
+    final title = _kioskSetting ? '키오스크 해제' : '키오스크 설정';
+    final mainkeys = _kioskSetting ? '0' : '1';
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(
+          'PC에서 아래 명령어를 입력하세요.\n\n'
+          'adb root\n'
+          'adb shell setprop persist.sys.phh.mainkeys $mainkeys\n'
+          'adb shell getprop persist.sys.phh.mainkeys\n'
+          'adb reboot',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('닫기'),
+          ),
+        ],
+      ),
+    );
+
+    final setting = await isKioskSetting();
+    if (mounted) setState(() => _kioskSetting = setting);
   }
 
   Future<void> _withdraw() async {
@@ -142,6 +210,39 @@ class _MyPageScreenState extends ConsumerState<MyPageScreen> {
           OutlinedButton(
             onPressed: () => context.push('/mypage/stats'),
             child: const Text('통계 보기'),
+          ),
+          ListTile(
+            title: const Text('키오스크 기기 설정'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Checkbox(
+                  value: _kioskSetting,
+                  onChanged: (value) => _showKioskSettingDialog(),
+                ),
+                Checkbox(
+                  value: _kioskDevice,
+                  onChanged: null,
+                ),
+              ],
+            ),
+          ),
+          ListTile(
+            title: Text(
+              '키오스크 모드',
+              style: TextStyle(color: _kioskDevice ? Colors.red : Colors.orange),
+            ),
+            trailing: Checkbox(
+              value: _kioskOn,
+              onChanged: _kioskDevice ? null : (value) => _toggleKiosk(value ?? false),
+            ),
+          ),
+          ListTile(
+            title: const Text('하단바 표시'),
+            trailing: Checkbox(
+              value: _navBarVisible,
+              onChanged: (value) => _toggleNavBar(value ?? true),
+            ),
           ),
           const SizedBox(height: 16),
           TextField(

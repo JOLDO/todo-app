@@ -6,12 +6,26 @@
 
     <!-- 네트워크 http허용과, 도매인설정 -->
     <!-- allowBackup: 앱 데이터 자동 백업 끔: 다른 기기에 복원된 암호화 쿠키는 풀 수 없어 오류 나는걸 방지하기 위해 백업을 막음 -->
+    <!-- testOnly: 키오스크 모드를 위한 기기 소유자를 리눅스 명령어로 풀수 있게 하기 위해 true, false라면 공장 초기화로만 풀수 있음 -->
+    <!-- testOnly가 true라면 플레이스토어에 올릴수 없고, 일반 설치로 adb install -t 로 테스트용 옵션을 줘야 함, 빌드는 알아서 처리됨 -->
     <application
         android:allowBackup="false"
         android:label="todo_flutter"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:networkSecurityConfig="@xml/network_security_config">
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:testOnly="true">
+        <receiver
+            android:name=".MyAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
         <activity
             android:name=".MainActivity"
             android:exported="true"
