@@ -10,6 +10,7 @@ import androidx.activity.viewModels
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.NavigationUI
@@ -71,6 +72,14 @@ class MainActivity : BaseActivity<ActivityMainBinding>(ActivityMainBinding::infl
 
         ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { view, insets ->  //키보드가 올라오면 insets(화면 가장자리에서 시스템이 가리는 영역(상단바, 하단 내비게이션 바, 키보드))가 바뀜
             view.isVisible = !insets.isVisible(WindowInsetsCompat.Type.ime())   //키보드가 나오면 !true이므로 false가 되어 탭바 숨김
+            view.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom)  //하단 탭 아래에 하단바 높이만큼 여백을 줌(높이가 wrap_content인 경우는 크기가 내용에 맞추기때문에 뷰가 패딩만큼 올라감)
+            insets
+        }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->   //메인엑티비티의 최상위 뷰
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars()) //시스템바 높이 만큼
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())   //키보드 크기 만큼
+            view.setPadding(systemBars.left, systemBars.top, systemBars.right, ime.bottom)  //키보드가 없을때는 화면 가장 아래까지 그림
             insets
         }
 

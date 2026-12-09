@@ -26,7 +26,7 @@ import javax.inject.Singleton
 object NetworkModule {
     // 에뮬레이터에서 본 내 PC의 localhost:8080
 //    private const val BASE_URL = "http://10.0.2.2:8080/"
-    private const val BASE_URL = "http://172.30.1.50:8080/"
+    private const val BASE_URL = "http://172.30.1.75:8080/"
 
     @Provides
     @Singleton

@@ -3,6 +3,9 @@ package com.todo.todo_xml.auth
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.todo.todo_xml.base.BaseFragment
@@ -16,6 +19,15 @@ class SignupFragment : BaseFragment<FragmentSignupBinding>(FragmentSignupBinding
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val padding = view.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(padding + systemBars.left, padding + systemBars.top, padding + systemBars.right, padding + maxOf(systemBars.bottom, ime.bottom))
+            insets
+        }
+        view.doOnAttach { ViewCompat.requestApplyInsets(it) }
 
         binding.signupButton.setOnClickListener {
             viewModel.signup(

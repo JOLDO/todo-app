@@ -1,6 +1,7 @@
 package com.todo.todo_xml.user
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
 import android.view.View
@@ -11,9 +12,11 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.todo.todo_xml.AuthActivity
+import com.todo.todo_xml.base.BaseActivity
 import com.todo.todo_xml.base.BaseFragment
 import com.todo.todo_xml.base.formatDateTime
 import com.todo.todo_xml.databinding.FragmentMyPageBinding
+import com.todo.todo_xml.kiosk.Kiosk
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -43,6 +46,33 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             findNavController().navigate(MyPageFragmentDirections.actionMyPageToTodoStats())
         }
 
+        val kioskDevice = Kiosk.isKioskDevice() //하드웨어가 켜질때 받아온 키오스크 모드 인지
+        binding.kioskSettingCheck.isChecked = Kiosk.isKioskSetting()    //하드웨어에 키오스크 설정(네비바 제거) 지금 적용되었는지
+        binding.kioskDeviceCheck.isChecked = kioskDevice
+        binding.kioskModeCheck.isChecked = Kiosk.isOn(requireContext()) //startLockTask() 적용 여부
+        binding.kioskModeCheck.isEnabled = !kioskDevice
+        binding.kioskModeText.setTextColor(if (kioskDevice) Color.RED else Color.parseColor("#FF9800"))
+        binding.navBarCheck.isChecked = Kiosk.isNavBarVisible(requireContext()) //쉐어드에 값이 네비바 보이게 저장되었는지
+
+        binding.kioskSettingCheck.setOnClickListener {
+            binding.kioskSettingCheck.isChecked = Kiosk.isKioskSetting()
+            showKioskSettingDialog()
+        }
+
+        binding.kioskModeCheck.setOnClickListener {
+            if (binding.kioskModeCheck.isChecked) {
+                Kiosk.start(requireActivity())
+            } else {
+                Kiosk.stop(requireActivity())
+            }
+            (requireActivity() as BaseActivity<*>).applySystemBars()
+        }
+
+        binding.navBarCheck.setOnClickListener {
+            Kiosk.setNavBarVisible(requireContext(), binding.navBarCheck.isChecked)
+            (requireActivity() as BaseActivity<*>).applySystemBars()
+        }
+
         viewModel.state.collectUiState(
             onLoading = { loading ->
                 binding.saveNicknameButton.isEnabled = !loading
@@ -64,6 +94,25 @@ class MyPageFragment : BaseFragment<FragmentMyPageBinding>(FragmentMyPageBinding
             startActivity(Intent(requireContext(), AuthActivity::class.java))
             requireActivity().finish()
         }
+    }
+
+    private fun showKioskSettingDialog() {
+        val kioskSetting = Kiosk.isKioskSetting()
+        val title = if (kioskSetting) "키오스크 해제" else "키오스크 설정"
+        val mainkeys = if (kioskSetting) "0" else "1"
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(title)
+            .setMessage(
+                "PC에서 아래 명령어를 입력하세요.\n\n" +
+                    "adb root\n" +
+                    "adb shell setprop persist.sys.phh.mainkeys $mainkeys\n" +
+                    "adb shell getprop persist.sys.phh.mainkeys\n" +
+                    "adb reboot"
+            )
+            .setPositiveButton("닫기") { _, _ ->
+                binding.kioskSettingCheck.isChecked = Kiosk.isKioskSetting()
+            }
+            .show()
     }
 
     private fun showWithdrawDialog() {

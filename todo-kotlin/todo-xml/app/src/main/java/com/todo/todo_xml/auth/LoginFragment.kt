@@ -2,6 +2,9 @@ package com.todo.todo_xml.auth
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnAttach
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.todo.todo_xml.R
@@ -16,6 +19,15 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>(FragmentLoginBinding::i
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val padding = view.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            v.setPadding(padding + systemBars.left, padding + systemBars.top, padding + systemBars.right, padding + maxOf(systemBars.bottom, ime.bottom))
+            insets
+        }
+        view.doOnAttach { ViewCompat.requestApplyInsets(it) }   //화면이 창에 붙는 순간 시스템에 바 높이(insets)를 다시 보내달라고 요청해서 위 리스너를 실행시킴, 나중에 붙는 화면(프레그먼트)은 이게 없으면 바 높이를 못 받아 패딩이 안 들어감
 
         binding.loginButton.setOnClickListener {
             viewModel.login(
