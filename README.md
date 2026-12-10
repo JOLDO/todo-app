@@ -9,8 +9,8 @@
 - 시작/끝 시간, 중요도(1~5), 시작 몇 분 전 알람
 - 완료율·중요도별 통계
 
-### 알림 (FCM)
-- 할일 시작 전 알람을 FCM 푸시로 발송 (Android, Flutter, 웹)
+### 푸시 알림 (FCM)
+- 할일 시작 전 알람을 FCM 푸시 알림으로 발송 (Android, Flutter, 웹)
 - 알림을 누르면 해당 할일 상세로 이동, 읽음 처리
 - 알림 기록 목록, 안 읽은 개수 배지
 
@@ -39,7 +39,7 @@
 | Android | Kotlin, XML |
 | Flutter | Dart |
 | 웹 | Next.js 16, React, Tailwind CSS |
-| 푸시 | Firebase Cloud Messaging |
+| 푸시 알림 | Firebase Cloud Messaging |
 
 ## 폴더
 
