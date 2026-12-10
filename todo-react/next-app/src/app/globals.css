@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/*
+@layer로 css우선순위 설정
+theme  →  base  →  components  →  utilities
+(약함)                              (강함)
+지금 여기는 base로 잡아서 만들었고, 화면에는 utilities로 되어있어서 기본적으로는 base에 맞게되고 설정을 했다면 화면의 설정을 따라감
+
+@apply로 css파일에 tailwind로 작성가능하도록
+button {
+  border-radius: 0.375rem;
+  background-color: #2563eb;
+}로 해야 할걸
+button {
+  @apply rounded-md bg-blue-600;
+} 이렇게 할수있게 함
+*/
+@layer base {
+  button {
+    @apply cursor-pointer rounded-md bg-blue-600 px-4 py-2.5 text-base font-medium text-white disabled:cursor-default disabled:opacity-50;
+    /* 마우스 올리면 손가락포인터, 둥근 모서리, 파란 배경, 좌우여백(16px), 상하여백(10px), 보통 글씨(16px), 약간 굵게, 흰 글자, 비활성일때 기본 포인터, 비활성일때 반투명 */
+  }
+
+  /* 모든 input태그 중에 타입이 체크박스, 레인지인것을 빼고, 그리고 텍스트 에어리어에 적용하겠다는 뜻 */
+  input:not([type="checkbox"]):not([type="range"]),
+  textarea {
+    @apply w-full rounded-md border border-gray-300 bg-white px-4 py-2.5 text-base outline-none focus:border-blue-500;
+    /* 가로 꽉 채움, 둥근 테두리, 테두리(1px), 테투리 연한 회색, 흰 배경, 좌우여백(16px), 상하여백(10px), 보통 글씨(16px), 누르면 생기는 기본테두리 없앰, 입력중일때 테두리 파란색 */
+  }
+
+  h2 {
+    @apply text-2xl font-bold;
+    /* 큰글씨(24px), 굵게 */
+  }
+}
