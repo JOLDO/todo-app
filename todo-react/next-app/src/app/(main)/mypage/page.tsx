@@ -80,18 +80,27 @@ export default function MyPage() {
     return <p>불러오는 중...</p>;
   }
 
+  // 클래스네임
+  // flex flex-col: 세로로 쌓음, gap-2: 사이 간격 8px
+  // text-lg: 글씨 18px, mt-1: 위 바깥 여백 4px, text-sm: 글씨 14px
+  // mt-4: 위 바깥 여백 16px, rounded-full: 알약 모양, border border-[#79747E]: 회색 테두리(테두리만 있는 버튼)
+  // py-2.5: 상하 안쪽 여백 10px, text-center: 글자 가운데 정렬, font-medium: 약간 굵게, text-[#6750A4]: 보라 글자
+  // mt-6: 위 바깥 여백 24px, mt-8: 위 바깥 여백 32px
+  // self-center: flex-col 부모 안에서 자식은 원래 가로로 꽉 늘어나는데, 이 자식만 안 늘리고 글자 크기만큼만 잡아 가로 가운데에 놓음, bg-transparent: 배경 없음(글자만 있는 버튼), px-3: 좌우 안쪽 여백 12px
   return (
-    <div className="flex flex-col gap-6">
-      <section>
-        <h2>{user.email}</h2>
-        <p className="text-gray-500">가입일 {formatDateTime(user.createdAt)}</p>
-        <Link href="/mypage/stats" className="text-blue-600">
+    <div className="flex flex-col">
+      <section className="flex flex-col">
+        <h2 className="text-lg">{user.email}</h2>
+        <p className="mt-1 text-sm">가입일 {formatDateTime(user.createdAt)}</p>
+        <Link
+          href="/mypage/stats"
+          className="mt-4 rounded-full border border-[#79747E] py-2.5 text-center text-sm font-medium text-[#6750A4]"
+        >
           통계 보기
         </Link>
       </section>
 
-      <section className="flex flex-col gap-2 rounded-lg border border-gray-200 p-4">
-        <h3 className="font-bold">닉네임</h3>
+      <section className="mt-6 flex flex-col gap-2">
         <input
           placeholder="닉네임"
           value={nickname}
@@ -102,8 +111,7 @@ export default function MyPage() {
         </button>
       </section>
 
-      <section className="flex flex-col gap-2 rounded-lg border border-gray-200 p-4">
-        <h3 className="font-bold">비밀번호 변경</h3>
+      <section className="mt-8 flex flex-col gap-2">
         <input
           type="password"
           placeholder="현재 비밀번호"
@@ -121,8 +129,7 @@ export default function MyPage() {
         </button>
       </section>
 
-      <section className="flex flex-col gap-2 rounded-lg border border-gray-200 p-4">
-        <h3 className="font-bold">회원 탈퇴</h3>
+      <section className="mt-8 flex flex-col gap-2">
         <input
           type="password"
           placeholder="비밀번호"
@@ -132,7 +139,7 @@ export default function MyPage() {
         <button
           onClick={handleWithdraw}
           disabled={loading}
-          className="bg-red-600"
+          className="self-center bg-transparent px-3 text-[#6750A4]"
         >
           회원 탈퇴
         </button>

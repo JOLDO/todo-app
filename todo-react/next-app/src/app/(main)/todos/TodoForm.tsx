@@ -80,9 +80,13 @@ export default function TodoForm({ todoId }: Props) {
     return <p>불러오는 중...</p>;
   }
 
+  // 클래스네임
+  // flex flex-col gap-3: 세로로 쌓고 사이 간격 12px
+  // gap-1: 글자와 입력칸 사이 간격 4px, text-sm: 글씨 14px, text-gray-600: 회색 글자
+  // accent-[#6750A4]: 슬라이더 색을 보라로
+  // mt-3: 위 바깥 여백 12px(gap 12px과 합쳐 24px)
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <h2>{todoId === undefined ? "할일 작성" : "할일 수정"}</h2>
       <input
         placeholder="제목"
         value={title}
@@ -90,6 +94,7 @@ export default function TodoForm({ todoId }: Props) {
       />
       <textarea
         placeholder="내용 (선택)"
+        rows={3}
         value={content}
         onChange={(event) => setContent(event.target.value)}
       />
@@ -117,6 +122,7 @@ export default function TodoForm({ todoId }: Props) {
           max={5}
           value={priority}
           onChange={(event) => setPriority(Number(event.target.value))}
+          className="accent-[#6750A4]"
         />
       </label>
       <input
@@ -128,7 +134,7 @@ export default function TodoForm({ todoId }: Props) {
       {error !== "" && (
         <p style={{ color: "red", whiteSpace: "pre-line" }}>{error}</p>
       )}
-      <button type="submit" disabled={loading}>
+      <button type="submit" disabled={loading} className="mt-3">
         저장
       </button>
     </form>

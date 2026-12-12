@@ -74,25 +74,29 @@ export default function NotificationsPage() {
   // 클래스네임
   // opacity-60: 60%만 보이게 흐리게(읽은 알림), text-left: 글자 왼쪽 정렬 (기본 파란 버튼 모양을 글자처럼 바꿈)
   // text-base: 글자 16px
+  // justify-end: 오른쪽 끝으로 붙임, bg-transparent: 배경 없음(글자만 있는 버튼), px-3: 좌우 안쪽 여백 12px, text-[#6750A4]: 보라 글자
+  // p-6: 사방 안쪽 여백 24px, text-center: 글자 가운데 정렬
+  // divide-y: 줄마다 사이에 가로선, divide-gray-200: 그 선을 연한 회색으로
+  // py-2: 상하 안쪽 여백 8px, pr-2 pl-4: 오른쪽 8px 왼쪽 16px 안쪽 여백
+  // mt-0.5: 위 바깥 여백 2px, text-sm: 글씨 14px, text-xs: 글씨 12px
   return (
     <>
-      <div className="mb-4 flex items-center justify-between">
-        <h2>알림</h2>
+      <div className="flex justify-end">
         <button
           onClick={handleMarkAllRead}
-          className="bg-gray-100 text-gray-700"
+          className="bg-transparent px-3 text-[#6750A4]"
         >
           모두 읽음
         </button>
       </div>
       {notifications.length === 0 && (
-        <p className="text-gray-500">알림이 없습니다.</p>
+        <p className="p-6 text-center">알림이 없습니다.</p>
       )}
-      <ul className="flex flex-col gap-2">
+      <ul className="divide-y divide-gray-200">
         {notifications.map((notification) => (
           <li
             key={notification.id}
-            className={`flex items-start gap-3 rounded-lg border border-gray-200 p-4 ${notification.read ? "opacity-60" : ""}`}
+            className={`flex items-center gap-2 py-2 pr-2 pl-4 ${notification.read ? "opacity-60" : ""}`}
           >
             <div className="flex-1">
               <button
@@ -101,16 +105,16 @@ export default function NotificationsPage() {
               >
                 {notification.title}
               </button>
-              <p
-                style={{ whiteSpace: "pre-line" }}
-                className="text-sm text-gray-500"
-              >
-                {`${notification.message}\n${formatDateTime(notification.sentAt)}`}
+              <p style={{ whiteSpace: "pre-line" }} className="mt-0.5 text-sm">
+                {notification.message}
+              </p>
+              <p className="mt-0.5 text-xs">
+                {formatDateTime(notification.sentAt)}
               </p>
             </div>
             <button
               onClick={() => handleDelete(notification.id)}
-              className="bg-red-600"
+              className="bg-transparent px-3 text-[#6750A4]"
             >
               삭제
             </button>

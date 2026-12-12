@@ -157,18 +157,27 @@ export default function ChatPage({ searchParams }: PageProps<"/chat">) {
   }
 
   // 클래스네임
-  // max-w-[80%]: 최대 너비를 부모의 80%로 ([]는 정해진 값 말고 직접 값을 넣을 때)
-  // sticky bottom-14: 스크롤해도 화면 아래에서 56px 위(탭 줄 바로 위)에 붙어 있음
+  // []: 정해진 값 말고 직접 값을 넣을 때 (예: max-w-[280px])
+  // sticky bottom-20: 스크롤해도 화면 아래에서 80px 위(탭 줄 바로 위)에 붙어 있음
   // shrink-0: 입력칸이 넓어져도 버튼이 줄어들지 않음
+  // justify-end: 오른쪽 끝으로 붙임, bg-transparent: 배경 없음(글자만 있는 버튼), px-3: 좌우 안쪽 여백 12px
+  // text-sm: 글씨 14px, font-medium: 약간 굵게, text-[#6750A4]: 보라 글자
+  // max-w-[280px]: 최대 너비 280px, rounded-2xl: 둥근 모서리 16px, p-3: 사방 안쪽 여백 12px
+  // bg-[#D6E9FF]: 내 말풍선 연하늘, bg-[#F1F1F1]: 봇 말풍선 연회색, text-[15px] text-[#222222]: 글씨 15px 진회색
+  // mb-1: 아래 바깥 여백 4px, text-xs text-[#777777]: 글씨 12px 회색, mt-2: 위 바깥 여백 8px, block: 버튼이 한 줄씩 차지(세로로 쌓임)
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex gap-2">
-        <button onClick={handleNewConversation} disabled={sending}>
+    <div className="flex flex-col gap-2">
+      <div className="flex justify-end">
+        <button
+          onClick={handleNewConversation}
+          disabled={sending}
+          className="bg-transparent px-3 text-[#6750A4]"
+        >
           새 대화
         </button>
         <Link
           href="/chat/conversations"
-          className="rounded-md bg-gray-100 px-4 py-2.5 text-gray-700"
+          className="px-3 py-2.5 text-sm font-medium text-[#6750A4]"
         >
           대화 목록
         </Link>
@@ -176,35 +185,36 @@ export default function ChatPage({ searchParams }: PageProps<"/chat">) {
       {messages.map((message) => (
         <div
           key={message.id}
-          className={`flex flex-col gap-1 ${message.isMine ? "items-end" : "items-start"}`}
+          className={`flex flex-col ${message.isMine ? "items-end" : "items-start"}`}
         >
-          {message.toolLabel !== null && (
-            <p className="text-sm text-gray-500">{message.toolLabel}</p>
-          )}
           <div
-            className={`max-w-[80%] rounded-lg px-4 py-2.5 ${message.isMine ? "bg-blue-600 text-white" : "bg-gray-100"}`}
+            className={`max-w-[280px] rounded-2xl p-3 text-[15px] text-[#222222] ${message.isMine ? "bg-[#D6E9FF]" : "bg-[#F1F1F1]"}`}
           >
+            {message.toolLabel !== null && (
+              <p className="mb-1 text-xs text-[#777777]">{message.toolLabel}</p>
+            )}
             {message.isMine ? (
               <p style={{ whiteSpace: "pre-line" }}>{message.text}</p>
             ) : (
               <Markdown>{message.text}</Markdown>
             )}
+            {message.pendingActions.map((action) => (
+              <button
+                key={action.id}
+                onClick={() => handleConfirm(message, action)}
+                className="mt-2 block"
+              >
+                확인: {action.summary}
+              </button>
+            ))}
           </div>
-          {message.pendingActions.map((action) => (
-            <button
-              key={action.id}
-              onClick={() => handleConfirm(message, action)}
-            >
-              확인: {action.summary}
-            </button>
-          ))}
         </div>
       ))}
       {/* div가 쌓여서 스크롤이 되기때문에 스크롤을 위해 ref를 등록 */}
       <div ref={bottom} />
       <form
         onSubmit={handleSubmit}
-        className="sticky bottom-14 flex gap-2 bg-white py-3"
+        className="sticky bottom-20 flex gap-2 bg-white py-3"
       >
         <input
           placeholder="메시지 입력"

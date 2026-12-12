@@ -36,15 +36,18 @@ export default function LoginPage() {
   //useState의 email에 넣는다
   //<Link href="/signup"></Link>는 누르면 새로고침 없이 signup경로로 이동함
   // 클래스네임
+  // min-h-screen: 최소 높이를 화면 높이로, items-center justify-center: 세로·가로 가운데에 놓음
   // max-w-sm: 최대 너비 384px, w-full: 그 안에서 가로 꽉 채움, flex-col gap-3: 세로로 쌓고 사이 간격 12px
-  // rounded-lg: 둥근 모서리(8px), shadow: 박스 아래 그림자, text-center: 글자 가운데 정렬
+  // text-center: 글자 가운데 정렬
+  // bg-white: 흰 배경(body의 회색 배경을 덮음), p-6: 사방 안쪽 여백 24px
+  // mt-1: 위 바깥 여백 4px(gap 12px과 합쳐 16px), py-2.5: 상하 안쪽 여백 10px
+  // text-sm: 글씨 14px, font-medium: 약간 굵게, text-[#6750A4]: 보라 글자
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center bg-white">
       <form
         onSubmit={handleSubmit}
-        className="flex w-full max-w-sm flex-col gap-3 rounded-lg bg-white p-8 shadow"
+        className="flex w-full max-w-sm flex-col gap-3 p-6"
       >
-        <h2 className="text-center">로그인</h2>
         <input
           type="email"
           placeholder="이메일"
@@ -61,10 +64,13 @@ export default function LoginPage() {
         {error !== "" && (
           <p style={{ color: "red", whiteSpace: "pre-line" }}>{error}</p>
         )}
-        <button type="submit" disabled={loading}>
+        <button type="submit" disabled={loading} className="mt-1">
           로그인
         </button>
-        <Link href="/signup" className="text-center text-sm text-blue-600">
+        <Link
+          href="/signup"
+          className="py-2.5 text-center text-sm font-medium text-[#6750A4]"
+        >
           회원가입
         </Link>
       </form>

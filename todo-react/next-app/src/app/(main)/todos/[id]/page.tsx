@@ -64,39 +64,39 @@ export default function TodoDetailPage({
     return <p>불러오는 중...</p>;
   }
 
+  // 클래스네임
+  // flex flex-col gap-1: 세로로 쌓고 사이 간격 4px
+  // text-[22px]: 글씨 22px(h2 기본 24px을 덮음)
+  // rounded-full: 알약 모양, bg-[#6750A4]: 보라 배경, py-2.5: 상하 안쪽 여백 10px
+  // text-center: 글자 가운데 정렬, font-medium: 약간 굵게, text-white: 흰 글자
   return (
-    <div className="flex flex-col gap-3">
-      <h2>{todo.title}</h2>
-      <p className="text-gray-500">
+    <div className="flex flex-col gap-1">
+      <h2 className="text-[22px]">{todo.title}</h2>
+      <p className="mt-1 text-sm">
         {formatDateTime(todo.startAt)} ~ {formatDateTime(todo.endAt)}
       </p>
-      <p>중요도 {todo.priority}</p>
-      <p>
+      <p className="text-sm">중요도 {todo.priority}</p>
+      <p className="text-sm">
         {todo.remindMinutesBefore === null
           ? "알람 없음"
           : `${todo.remindMinutesBefore}분 전 알람`}
       </p>
-      <p>{todo.completed ? "완료" : "미완료"}</p>
-      <p>{todo.source === "AI" ? "챗봇이 작성" : "직접 작성"}</p>
+      <p className="text-sm">{todo.completed ? "완료" : "미완료"}</p>
+      <p className="text-sm">
+        {todo.source === "AI" ? "챗봇이 작성" : "직접 작성"}
+      </p>
       {/* whiteSpace: "pre-line"은 \n이 띄어쓰기로 되던걸 줄바꿈으로 변경 */}
-      <p
-        style={{ whiteSpace: "pre-line" }}
-        className="rounded-lg bg-gray-50 p-4"
-      >
+      <p style={{ whiteSpace: "pre-line" }} className="mt-3 text-base">
         {todo.content ?? "내용 없음"}
       </p>
-      <div className="flex gap-2">
+      <div className="mt-5 flex flex-col gap-2">
         <Link
           href={`/todos/${id}/edit`}
-          className="rounded-md bg-gray-100 px-4 py-2.5 text-gray-700"
+          className="rounded-full bg-[#6750A4] py-2.5 text-center text-sm font-medium text-white"
         >
           수정
         </Link>
-        <button
-          onClick={handleDelete}
-          disabled={deleting}
-          className="bg-red-600"
-        >
+        <button onClick={handleDelete} disabled={deleting}>
           삭제
         </button>
       </div>

@@ -17,15 +17,15 @@ button {
 */
 @layer base {
   button {
-    @apply cursor-pointer rounded-md bg-blue-600 px-4 py-2.5 text-base font-medium text-white disabled:cursor-default disabled:opacity-50;
-    /* 마우스 올리면 손가락포인터, 둥근 모서리, 파란 배경, 좌우여백(16px), 상하여백(10px), 보통 글씨(16px), 약간 굵게, 흰 글자, 비활성일때 기본 포인터, 비활성일때 반투명 */
+    @apply cursor-pointer rounded-full bg-[#6750A4] px-6 py-2.5 text-sm font-medium text-white disabled:cursor-default disabled:opacity-50;
+    /* 마우스 올리면 손가락포인터, 알약 모양 모서리, 보라 배경(Material3 기본색), 좌우여백(24px), 상하여백(10px), 작은 글씨(14px), 약간 굵게, 흰 글자, 비활성일때 기본 포인터, 비활성일때 반투명 */
   }
 
   /* 모든 input태그 중에 타입이 체크박스, 레인지인것을 빼고, 그리고 텍스트 에어리어에 적용하겠다는 뜻 */
   input:not([type="checkbox"]):not([type="range"]),
   textarea {
-    @apply w-full rounded-md border border-gray-300 bg-white px-4 py-2.5 text-base outline-none focus:border-blue-500;
-    /* 가로 꽉 채움, 둥근 테두리, 테두리(1px), 테투리 연한 회색, 흰 배경, 좌우여백(16px), 상하여백(10px), 보통 글씨(16px), 누르면 생기는 기본테두리 없앰, 입력중일때 테두리 파란색 */
+    @apply w-full rounded border border-[#79747E] bg-white px-4 py-2.5 text-base outline-none focus:border-[#6750A4];
+    /* 가로 꽉 채움, 살짝 둥근 테두리(4px), 테두리(1px), 테두리 회색(Material3 입력창 색), 흰 배경, 좌우여백(16px), 상하여백(10px), 보통 글씨(16px), 누르면 생기는 기본테두리 없앰, 입력중일때 테두리 보라색 */
   }
 
   h2 {

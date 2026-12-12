@@ -28,13 +28,17 @@ export default function SignupPage() {
     }
   }
 
+  // 클래스네임
+  // flex min-h-screen items-center justify-center: 화면 높이만큼 잡고 가운데에 놓음
+  // bg-white: 흰 배경(body의 회색 배경을 덮음)
+  // max-w-sm: 최대 너비 384px, w-full: 그 안에서 가로 꽉 채움, flex-col gap-3: 세로로 쌓고 사이 간격 12px
+  // p-6: 사방 안쪽 여백 24px, mt-1: 위 바깥 여백 4px(gap 12px과 합쳐 16px)
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center bg-white">
       <form
         onSubmit={handleSubmit}
-        className="flex w-full max-w-sm flex-col gap-3 rounded-lg bg-white p-8 shadow"
+        className="flex w-full max-w-sm flex-col gap-3 p-6"
       >
-        <h2 className="text-center">회원가입</h2>
         <input
           type="email"
           placeholder="이메일"
@@ -56,7 +60,7 @@ export default function SignupPage() {
         {error !== "" && (
           <p style={{ color: "red", whiteSpace: "pre-line" }}>{error}</p>
         )}
-        <button type="submit" disabled={loading}>
+        <button type="submit" disabled={loading} className="mt-1">
           회원가입
         </button>
       </form>
