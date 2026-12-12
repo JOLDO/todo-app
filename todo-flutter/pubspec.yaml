@@ -57,6 +57,8 @@ dependencies:
   flutter_local_notifications: ^23.0.4
   #암호화된 앱 내부 저장소
   flutter_secure_storage: ^11.2.0
+  #기기 정보(에뮬레이터인지 실기기인지 등)를 꺼내는 패키지
+  device_info_plus: ^13.3.0
 
 dev_dependencies:
   flutter_test:

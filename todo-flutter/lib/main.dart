@@ -12,6 +12,7 @@ import 'router.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();  //플러그인(path_provider)를 runApp전에 사용하기 위해 준비
   await Firebase.initializeApp(); //FCM 사용을 위한 초기화
+  await setBaseUrl();
   await initNotifications();
   if (await isKioskDevice()) {  //하단 네비바 완전 제거 했는지 확인
     await startKiosk(); //키오스크 모드 작동

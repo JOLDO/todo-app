@@ -1,6 +1,7 @@
 package com.todo.todo_xml.network
 
 import android.content.Context
+import android.os.Build
 import com.todo.todo_xml.auth.AuthApi
 import com.todo.todo_xml.chat.ChatApi
 import com.todo.todo_xml.device.DeviceApi
@@ -26,7 +27,9 @@ import javax.inject.Singleton
 object NetworkModule {
     // 에뮬레이터에서 본 내 PC의 localhost:8080
 //    private const val BASE_URL = "http://10.0.2.2:8080/"
-    private const val BASE_URL = "http://172.30.1.75:8080/"
+    private val BASE_URL =
+        if (Build.HARDWARE == "ranchu") "http://10.0.2.2:8080/"
+        else "http://172.30.1.78:8080/"
 
     @Provides
     @Singleton
